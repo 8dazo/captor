@@ -4,6 +4,21 @@ This document defines the invariants Captar should preserve as an in-process AI 
 
 A runtime invariant is stronger than a feature description: it should be testable, deterministic, and remain true across success, error, concurrency, cancellation and telemetry failure paths.
 
+## Development branch verification
+
+The numbered sections below preserve the original audit findings and their rationale. The following regression suites track the subsequent fixes. Paths are relative to `packages/ts/sdk/test/`.
+
+| Audit issues | Behavior exercised | Passing regression files |
+| --- | --- | --- |
+| #172–#175, #184 | Shared loop and tool state, cancellation, request options, streaming usage and SDK method receivers | `wrapper-hardening.test.ts`, `openai-helper-governance.test.ts` |
+| #176, #182 | Export failures, retries and retained payload boundaries | `telemetry-isolation.test.ts`, `payload-retention.test.ts` |
+| #177, #178, #181, #189 | Cache pricing, request estimation, registry provenance and modeled hosted-tool costs | `pricing-accounting.test.ts`, `budget-planner.test.ts`, `pricing-registry-freshness.test.ts`, `provider-hosted-charges.test.ts` |
+| #179, #180, #187 | Budget thresholds, restrictive merges and control-plane availability | `budget-policy-runtime.test.ts`, `policy-compiler.test.ts`, `control-plane-sync.test.ts` |
+| #185, #186 | Session closure and tracked tool callbacks | `session-lifecycle.test.ts`, `tool-lifecycle-semantics.test.ts` |
+| #188, #190, #191 | Pico-USD accounting, repeat fingerprints and exported trace/span identity | `precision-accounting.test.ts`, `repetition-fingerprint.test.ts`, `telemetry-ids.test.ts` |
+
+The clean-install smoke exercises the packed SDK. Actual provider billing, organizational repeat use and a production rollout are separate checks.
+
 ## Status language
 
 - **ENFORCED** — current implementation has direct regression coverage and no known audit exception within the stated scope.
@@ -285,9 +300,7 @@ Required merge semantics should be restrictive by field type (minimum numeric ca
 
 **Invariant:** entity/trace/span IDs must have sufficient uniqueness and, when advertised as OTel IDs, conform to OTel format.
 
-**Status:** DESIGN GAP (#191).
-
-Current helper uses a short `Math.random()` base-36 suffix; OTel-like export uses prefixed IDs as `trace_id`/`span_id`.
+**Status:** verified on dev (#191). Entity IDs use crypto UUIDs. Exported trace and span IDs are nonzero hexadecimal values of 32 and 16 characters. Legacy IDs map consistently across events.
 
 ## 27. Explicit production boundary
 
@@ -295,4 +308,4 @@ Current helper uses a short `Math.random()` base-36 suffix; OTel-like export use
 
 **Status:** ENFORCED operationally.
 
-Vercel Git deployment remains disabled for platform and marketing. Production validation remains gated by #126 and `docs/production-smoke-gate.md`.
+Automatic Git deployments are restricted to the main branch. Development runs CI and Build. Production validation remains gated by #126 and `docs/production-smoke-gate.md`.

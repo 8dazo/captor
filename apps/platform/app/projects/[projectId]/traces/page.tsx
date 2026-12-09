@@ -93,11 +93,21 @@ export default async function ProjectTracesPage({
   }
 
   const explorer = await getProjectTraceExplorer(projectId, user.id, {
+    page: firstValue(queryParams.page),
     query: firstValue(queryParams.q),
     provider: firstValue(queryParams.provider),
     model: firstValue(queryParams.model),
     status: firstValue(queryParams.status),
   });
+
+  function pageHref(page: number) {
+    const params = new URLSearchParams({ page: String(page) });
+    for (const key of ['q', 'provider', 'model', 'status']) {
+      const value = firstValue(queryParams[key]);
+      if (value) params.set(key, value);
+    }
+    return `/projects/${projectId}/traces?${params}`;
+  }
 
   const hasFilters = Boolean(
     explorer.filters.query ||
@@ -249,8 +259,12 @@ export default async function ProjectTracesPage({
                 {formatNumber(explorer.summary.totalCount)} matching executions.
               </CardDescription>
             </div>
-            {explorer.summary.isTruncated ? (
-              <Badge variant="status_pending">Latest 100 shown</Badge>
+            {explorer.summary.pageCount > 1 ? (
+              <nav aria-label="Trace pages" className="flex items-center gap-3 text-sm">
+                {explorer.summary.page > 1 && <Link href={pageHref(explorer.summary.page - 1)}>Previous</Link>}
+                <span>Page {explorer.summary.page} of {explorer.summary.pageCount}</span>
+                {explorer.summary.page < explorer.summary.pageCount && <Link href={pageHref(explorer.summary.page + 1)}>Next</Link>}
+              </nav>
             ) : null}
           </CardHeader>
           <CardContent>

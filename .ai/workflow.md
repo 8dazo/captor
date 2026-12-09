@@ -1,5 +1,8 @@
 # Delivery Workflow
 
+Use `dev` as the integration branch. Development pushes run GitHub checks only. Target `dev` for new work and reserve a merge from `dev` to `main` for an explicitly approved production release. The `dev` integration branch is an exception to issue-branch naming rules.
+
+
 ## Default process
 
 1. Create or reference a GitHub issue with `gh`.

@@ -10,6 +10,7 @@ import { Label } from './ui/label';
 import { Textarea } from './ui/textarea';
 
 interface CriterionDraft {
+  key: string;
   label: string;
   description: string;
   weight: string;
@@ -17,11 +18,13 @@ interface CriterionDraft {
 
 const defaultCriteria = (): CriterionDraft[] => [
   {
+    key: 'accuracy',
     label: 'Accuracy',
     description: 'Did the output answer the prompt correctly?',
     weight: '2',
   },
   {
+    key: 'grounding',
     label: 'Grounding',
     description: 'Was the answer supported by the available context?',
     weight: '1',
@@ -94,6 +97,7 @@ export function ManualEvalCreateForm({
                 setCriteria((current) => [
                   ...current,
                   {
+                    key: crypto.randomUUID(),
                     label: '',
                     description: '',
                     weight: '1',
@@ -107,7 +111,7 @@ export function ManualEvalCreateForm({
 
           {criteria.map((criterion, index) => (
             <div
-              key={`${index}-${criterion.label}`}
+              key={criterion.key}
               className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4"
             >
               <div className="grid gap-4">

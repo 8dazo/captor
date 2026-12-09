@@ -344,7 +344,7 @@ export function ManualEvalRunReviewer({
                 });
               }}
             >
-              {isPending ? 'Saving...' : 'Save review'}
+              {isPending ? 'Saving...' : 'Save and continue'}
             </Button>
           </CardContent>
         </Card>

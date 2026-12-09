@@ -1,4 +1,23 @@
+## Dev integration, December 9
+
+PRs #240 and #242 are integrated on `dev`. Production promotion is a separate decision. Local tests cover the standalone SDK, legacy AI SDK, marketing builder and platform. A local Chromium check exercised landing interactions at 390, 768 and 1440 px. The spend migration passed on disposable PostgreSQL tooling; it has not been applied to a hosted database. See the [mock assumptions](../docs/product/mock-pricing-and-pilots.md) for the pricing and pilot fixtures.
+
+## Standalone backfill recovery (#241)
+
+Implemented local keyset recovery. Verified 36 core tests, 146 SDK tests, a packed install in npm offline mode, two-process repair against SQLite, local CLI inspection, and existing offset recovery. The new API is branch-only until a versioned release. The SQLite example doubles as the packed-consumer regression.
+
 # Session Handoff
+
+## Active delivery — developer landing and capacity check (#239)
+
+- 2026-10-02: branch `feat/239-developer-landing` from `84c39f9`; user asked for market research, more features, and a complete landing page, with the original LLM-budget draft attached.
+- Preserve current execution-contract scope and expose the existing OpenAI wrapper accurately. Build a read-only capacity preflight, contract configurator, recovery walkthrough, and consistent docs/site navigation.
+- Research: AgentBudget, Langfuse, Portkey, Helicone, and Trigger.dev official pages. Do not claim cost enforcement is unique or that Captor supplies a gateway, scheduler, global budget, or automatic rollback.
+- Database remains paused. No npm publish or version bump is authorized by this delivery.
+- Connected GitHub integration remains the approved alternative to unavailable `gh`; issue #239 tracks this work.
+- Implementation complete. Local verification: 201 tests in 30 files, including 14 new preflight cases and 12 builder tests (36 SDK parity combinations); SDK/type builds, packed typed consumer with new API, JSONL/SQLite fresh-process recovery, marketing lint/typecheck/build all pass. Build generates 41 pages.
+- Local tool setup: workspace-local pnpm store and explicit installed binaries avoid automatic package-manager installation into unwritable home directories. No dependency/version/lockfile changes retained.
+- Remote preview and browser checks are next. Browser CLI unavailable; use the supported cloud browser for public preview interactions. No mobile visual validation claimed yet.
 
 ## Active delivery — landing clarity (#237)
 

@@ -27,6 +27,8 @@ Goal: evaluate Captor with three developers, each using one real backfill, repai
 - Verify the business result independently of Captor's receipt: exact IDs, counts, checksums, or invariant queries.
 - Run the job a second time and confirm expected repeat behavior. Record where instrumentation or recovery was confusing.
 
+See the [mock pricing and pilot scenarios](mock-pricing-and-pilots.md) for reproducible development examples.
+
 ## Evidence log
 
 | Pilot                 | Workload | First run | Failure/retry | Independent outcome | Repeat use |

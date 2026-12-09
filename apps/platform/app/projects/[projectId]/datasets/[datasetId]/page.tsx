@@ -15,6 +15,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '../../../../../components/ui/breadcrumb';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../../../../../components/ui/dropdown-menu';
 import { Button } from '../../../../../components/ui/button';
 import {
   Card,
@@ -42,9 +43,10 @@ import { formatTimestamp } from '../../../../../lib/utils';
 export const dynamic = 'force-dynamic';
 
 export default async function DatasetDetailPage({
-  params,
+  params, searchParams,
 }: {
   params: Promise<{ projectId: string; datasetId: string }>;
+  searchParams: Promise<{row?: string}>;
 }) {
   const user = await requireUser();
   const { projectId, datasetId } = await params;
@@ -57,6 +59,9 @@ export default async function DatasetDetailPage({
     notFound();
   }
 
+  const selectedId = (await searchParams).row;
+  const selectedRow = dataset.rows.find(row => row.id === selectedId);
+  const datasetPath = `/projects/${projectId}/datasets/${datasetId}`;
   const manualEvals = await listDatasetManualEvals(projectId, datasetId, user.id);
 
   return (
@@ -112,21 +117,15 @@ export default async function DatasetDetailPage({
               <Button variant="outline" asChild>
                 <Link href={`/projects/${project.id}/evals`}>Open evals</Link>
               </Button>
-              <Button variant="outline" asChild>
-                <a href={`/api/projects/${project.id}/datasets/${dataset.id}/export?format=json`}>
-                  Export JSON
-                </a>
-              </Button>
-              <Button variant="outline" asChild>
-                <a href={`/api/projects/${project.id}/datasets/${dataset.id}/export?format=jsonl`}>
-                  Export JSONL
-                </a>
-              </Button>
-              <Button variant="outline" asChild>
-                <a href={`/api/projects/${project.id}/datasets/${dataset.id}/export?format=csv`}>
-                  Export CSV
-                </a>
-              </Button>
+              <DatasetImportForm projectId={project.id} datasetId={dataset.id} />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild><Button variant="outline">Export</Button></DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {['json', 'jsonl', 'csv'].map(format => (
+                    <DropdownMenuItem key={format} asChild><a href={`/api/projects/${project.id}/datasets/${dataset.id}/export?format=${format}`}>{format.toUpperCase()}</a></DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-3">
@@ -139,7 +138,6 @@ export default async function DatasetDetailPage({
         <div className="grid gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
           <div className="grid gap-6">
             <ManualEvalCreateForm projectId={project.id} datasetId={dataset.id} />
-            <DatasetImportForm projectId={project.id} datasetId={dataset.id} />
           </div>
 
           <div className="grid gap-6">
@@ -200,8 +198,7 @@ export default async function DatasetDetailPage({
                     <TableHeader>
                       <TableRow>
                         <TableHead>#</TableHead>
-                        <TableHead>Input</TableHead>
-                        <TableHead>Output</TableHead>
+                        <TableHead>Details</TableHead>
                         <TableHead>Source</TableHead>
                         <TableHead>Retention</TableHead>
                       </TableRow>
@@ -211,10 +208,7 @@ export default async function DatasetDetailPage({
                         <TableRow key={row.id}>
                           <TableCell className="font-mono text-xs">{row.position}</TableCell>
                           <TableCell>
-                            <PayloadCard label="Input" data={row.input} />
-                          </TableCell>
-                          <TableCell>
-                            <PayloadCard label="Output" data={row.output ?? null} />
+                            <a className="underline" href={`${datasetPath}?row=${encodeURIComponent(row.id)}#row-inspector`}>Inspect row {row.position}</a>
                           </TableCell>
                           <TableCell>
                             <div className="space-y-2 text-sm text-card-foreground">
@@ -228,11 +222,7 @@ export default async function DatasetDetailPage({
                               ) : (
                                 <p>Imported from file</p>
                               )}
-                              {row.metadata ? (
-                                <pre className="overflow-x-auto rounded-lg border border-border bg-card p-2 text-xs text-muted-foreground">
-                                  {JSON.stringify(row.metadata, null, 2)}
-                                </pre>
-                              ) : null}
+
                             </div>
                           </TableCell>
                           <TableCell>
@@ -249,6 +239,18 @@ export default async function DatasetDetailPage({
                   <div className="rounded-xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">
                     No rows yet. Import a file or export a trace into this dataset.
                   </div>
+                )}
+                {selectedRow && (
+                  <aside id="row-inspector" aria-label="Dataset row details" className="mt-4 grid gap-4 rounded-lg border p-4">
+                    <div className="flex items-center justify-between">
+                      <h2 className="font-medium">Row {selectedRow.position}</h2>
+                      <a href={datasetPath}>Close details</a>
+                    </div>
+                    <PayloadCard label="Input" data={selectedRow.input} />
+                    <PayloadCard label="Output" data={selectedRow.output} />
+                    <PayloadCard label="Metadata" data={selectedRow.metadata} />
+                    <PayloadCard label="Source and retention" data={selectedRow.source} />
+                  </aside>
                 )}
               </CardContent>
             </Card>

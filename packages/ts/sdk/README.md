@@ -214,3 +214,7 @@ pnpm demo:backfill
 The recovery demo stops after four records, resumes two in a new process, and independently verifies all six records and the saved receipts. Production writes still need idempotency and stable source ordering. Each resumed invocation starts a fresh budget.
 
 The `Unreleased` changelog describes additional failure-receipt fixes in this checkout. Check the installed package version before relying on these changes; they are not published by running a demo.
+
+### Key-based resume (unreleased)
+
+For changing sources, import `backfillByKey` from `captar`. Use a single active invocation per job name, persist receipts on durable disk, and yield rows in ascending immutable integer-key order inside the supplied `{ after, through }` window. The existing offset-based `backfill` requires the processed prefix to remain present across restarts. See the [standalone SQLite example](../../../demo/keyset-repair.mjs).

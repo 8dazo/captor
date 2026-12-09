@@ -3,6 +3,7 @@ import { Prisma, TraceStatus } from '@prisma/client';
 import { prisma } from './db';
 
 export interface ProjectTraceFilters {
+  page?: string;
   query?: string;
   provider?: string;
   model?: string;
@@ -26,6 +27,8 @@ export async function getProjectTraceExplorer(
   userId: string,
   filters: ProjectTraceFilters = {}
 ) {
+  const requestedPage = Number(filters.page);
+  const pageSize = 100;
   const query = normalizeFilter(filters.query);
   const provider = normalizeFilter(filters.provider);
   const model = normalizeFilter(filters.model);
@@ -59,9 +62,12 @@ export async function getProjectTraceExplorer(
       : {}),
   };
 
+  const totalCount = await prisma.trace.count({ where });
+  const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
+  const page = Number.isSafeInteger(requestedPage) ? Math.max(1, Math.min(requestedPage, pageCount)) : 1;
+
   const [
     traces,
-    totalCount,
     blockedCount,
     failedCount,
     costSummary,
@@ -80,9 +86,9 @@ export async function getProjectTraceExplorer(
         },
       },
       orderBy: [{ startedAt: 'desc' }, { id: 'desc' }],
-      take: 100,
+      skip: (page - 1) * pageSize,
+      take: pageSize,
     }),
-    prisma.trace.count({ where }),
     prisma.trace.count({ where: { ...where, status: TraceStatus.BLOCKED } }),
     prisma.trace.count({ where: { ...where, status: TraceStatus.FAILED } }),
     prisma.trace.aggregate({
@@ -119,7 +125,8 @@ export async function getProjectTraceExplorer(
       failedCount,
       committedUsd: Number(costSummary._sum.actualCostUsd ?? 0),
       visibleCount: traces.length,
-      isTruncated: totalCount > traces.length,
+      page,
+      pageCount,
     },
     facets: {
       providers: providerRows.flatMap((row) => (row.provider ? [row.provider] : [])),

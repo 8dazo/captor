@@ -314,10 +314,8 @@ export default async function TracePage({ params }: { params: Promise<{ traceId:
                     >
                       <div className="flex items-center justify-between gap-4">
                         <div
-                          className={cn(
-                            span.depth > 0 && 'border-l border-border pl-3',
-                            span.depth > 1 && `pl-${Math.min(span.depth * 3, 12)}`
-                          )}
+                          className={span.depth > 0 ? 'border-l border-border' : undefined}
+                          style={{ paddingInlineStart: `${Math.min(span.depth, 4) * 0.75}rem` }}
                         >
                           <p className="font-medium">{span.name}</p>
                           <p className="text-xs text-muted-foreground">
@@ -488,7 +486,7 @@ function statusBarClass(status: string) {
   }
 }
 
-function formatUsd(value: number) {
+function formatUsd(value: { toFixed(digits: number): string }) {
   return `$${value.toFixed(4)}`;
 }
 
