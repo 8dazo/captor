@@ -65,8 +65,8 @@ export function stableStringify(value: unknown): string {
     return `[${value.map((item) => stableStringify(item)).join(',')}]`;
   }
 
-  const entries = Object.entries(value as Record<string, unknown>).sort(
-    ([left], [right]) => left.localeCompare(right),
+  const entries = Object.entries(value as Record<string, unknown>).sort(([left], [right]) =>
+    left.localeCompare(right)
   );
 
   return `{${entries
@@ -94,44 +94,39 @@ export class RepetitionTracker {
   }
 }
 
-export async function withTimeout<T>(
-  work: Promise<T>,
-  timeoutMs?: number,
-): Promise<T> {
+export async function withTimeout<T>(work: Promise<T>, timeoutMs?: number): Promise<T> {
   if (!timeoutMs) {
     return work;
   }
 
-  return await Promise.race([
-    work,
-    new Promise<T>((_, reject) => {
-      const timeout = setTimeout(() => {
-        reject(new Error(`Operation timed out after ${timeoutMs}ms`));
-      }, timeoutMs);
-      timeout.unref?.();
-    }),
-  ]);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(`Operation timed out after ${timeoutMs}ms`));
+    }, timeoutMs);
+    timer.unref?.();
+  });
+
+  try {
+    return await Promise.race([work, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export function estimateTokensFromText(value: unknown): number {
-  const serialized =
-    typeof value === 'string' ? value : JSON.stringify(value ?? '');
+  const serialized = typeof value === 'string' ? value : JSON.stringify(value ?? '');
   return Math.max(1, Math.ceil(serialized.length / 4));
 }
 
 export function resolveRetryCount(request: Record<string, unknown>): number {
   const raw =
-    request.maxRetries ??
-    request.max_retries ??
-    request.retryCount ??
-    request.retry_count;
+    request.maxRetries ?? request.max_retries ?? request.retryCount ?? request.retry_count;
 
   return typeof raw === 'number' ? raw : 0;
 }
 
-export function aggregateStreamUsage(
-  usageChunks: Array<Partial<Record<string, number>>>,
-): {
+export function aggregateStreamUsage(usageChunks: Array<Partial<Record<string, number>>>): {
   inputTokens?: number;
   outputTokens?: number;
   cachedInputTokens?: number;

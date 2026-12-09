@@ -692,7 +692,7 @@ This file is declaration-heavy rather than algorithmic. Audit focused on whether
 
 ### `withTimeout(work, timeoutMs)`
 
-**Issue:** `Promise.race` timeout does not abort underlying work/provider (#173). Timer cleanup semantics should also be improved.
+**Verified on dev:** The helper clears its timer on success, failure, and deadline expiry. The utility regression suite covers all three paths in `packages/ts/utils/test/timeout.test.ts`. A deadline bounds the caller’s wait. Cancellation of the underlying work requires separate support from the operation.
 
 ### `estimateTokensFromText(value)`
 
