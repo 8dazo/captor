@@ -1,5 +1,9 @@
 # GitHub Backlog
 
+## Standalone SDK delivery
+
+- #241: key-based recovery for shrinking sources with local JSONL/SQLite receipts and CLI inspection.
+
 ## Active marketing delivery
 
 - #237: clarify the Captor 1.0 landing around execution contracts and verified SDK examples. Branch `feat/237-clarify-marketing-landing`; PR #238 has a READY preview, desktop browser review, and successful CI/Build checks. Mobile visual emulation was unavailable.
