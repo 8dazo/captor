@@ -1,3 +1,7 @@
+## Dev integration, December 9
+
+PRs #240 and #242 are integrated on `dev`. Production promotion is a separate decision. Local tests cover the standalone SDK, legacy AI SDK, marketing builder and platform. A local Chromium check exercised landing interactions at 390, 768 and 1440 px. The spend migration passed on disposable PostgreSQL tooling; it has not been applied to a hosted database. See the [mock assumptions](../docs/product/mock-pricing-and-pilots.md) for the pricing and pilot fixtures.
+
 ## Standalone backfill recovery (#241)
 
 Implemented local keyset recovery. Verified 36 core tests, 146 SDK tests, a packed install in npm offline mode, two-process repair against SQLite, local CLI inspection, and existing offset recovery. The new API is branch-only until a versioned release. The SQLite example doubles as the packed-consumer regression.

@@ -72,8 +72,8 @@ export default async function ProjectDatasetsPage({
         </BreadcrumbList>
       </Breadcrumb>
 
-      <div className="grid gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
-        <DatasetCreateForm projectId={project.id} />
+      <div className="grid gap-6">
+
 
         <div className="grid gap-6">
           <Card>
@@ -90,9 +90,7 @@ export default async function ProjectDatasetsPage({
                   to execution contracts.
                 </CardDescription>
               </div>
-              <Button variant="outline" asChild>
-                <Link href={`/projects/${project.id}`}>Back to project</Link>
-              </Button>
+              <DatasetCreateForm projectId={project.id} />
             </CardHeader>
             <CardContent>
               {contracts.length ? (
