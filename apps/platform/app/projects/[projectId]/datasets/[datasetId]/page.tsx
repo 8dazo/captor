@@ -208,7 +208,7 @@ export default async function DatasetDetailPage({
                         <TableRow key={row.id}>
                           <TableCell className="font-mono text-xs">{row.position}</TableCell>
                           <TableCell>
-                            <Link className="underline" scroll={false} href={`${datasetPath}?row=${encodeURIComponent(row.id)}#row-inspector`}>Inspect row {row.position}</Link>
+                            <a className="underline" href={`${datasetPath}?row=${encodeURIComponent(row.id)}#row-inspector`}>Inspect row {row.position}</a>
                           </TableCell>
                           <TableCell>
                             <div className="space-y-2 text-sm text-card-foreground">
@@ -244,7 +244,7 @@ export default async function DatasetDetailPage({
                   <aside id="row-inspector" aria-label="Dataset row details" className="mt-4 grid gap-4 rounded-lg border p-4">
                     <div className="flex items-center justify-between">
                       <h2 className="font-medium">Row {selectedRow.position}</h2>
-                      <Link href={datasetPath} scroll={false}>Close details</Link>
+                      <a href={datasetPath}>Close details</a>
                     </div>
                     <PayloadCard label="Input" data={selectedRow.input} />
                     <PayloadCard label="Output" data={selectedRow.output} />
