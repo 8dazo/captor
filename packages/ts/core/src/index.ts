@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 export type RunStatus = 'running' | 'succeeded' | 'failed' | 'aborted';
 
 export interface OutcomeRule {
@@ -68,7 +70,7 @@ interface StoredReservation extends Reservation {
 }
 
 function createId(prefix: string): string {
-  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+  return `${prefix}_${randomUUID()}`;
 }
 
 function assertFiniteNonNegative(value: number, label: string): void {

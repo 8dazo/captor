@@ -95,8 +95,19 @@ try {
       `\nimport { ExecutionRun, type ResourceCheck } from 'captar';\nconst check: ResourceCheck = new ExecutionRun('capacity', { limits: { resources: { writes: 2 } } }).checkResource('writes');\nif (check.reason === 'within-limit') console.log(check.remaining);\n`
   );
   writeFileSync(
+    join(appDir, 'keyset.ts'),
+    `
+import { backfillByKey, JsonlRunStore } from 'captar';
+export const repair = () => backfillByKey({
+  name: 'repair', store: new JsonlRunStore(), upperBound: () => 2,
+  source: ({ after, through }) => [1, 2].filter(id => id > (after ?? 0) && id <= (through ?? 0)),
+  key: id => id, process: rows => { const first: number = rows[0]; void first; },
+});
+`
+  );
+  writeFileSync(
     join(appDir, 'tsconfig.json'),
-    `${JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', lib: ['ES2022', 'DOM'], strict: true, noEmit: true, skipLibCheck: false }, include: ['smoke.ts'] }, null, 2)}\n`
+    `${JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', lib: ['ES2022', 'DOM'], strict: true, noEmit: true, skipLibCheck: false }, include: ['smoke.ts', 'keyset.ts'] }, null, 2)}\n`
   );
   run(process.execPath, [
     join(root, 'node_modules/typescript/bin/tsc'),
@@ -148,6 +159,17 @@ await assert.rejects(runStored('failed-store', {}, () => 'completed', {
 `
   );
   run('node', ['failure.mjs'], { cwd: appDir });
+  writeFileSync(join(appDir, 'repair.mjs'), readFileSync(join(root, 'demo/keyset-repair.mjs')));
+  run('node', ['repair.mjs', 'start'], { cwd: appDir });
+  const resumed = run('node', ['repair.mjs', 'resume'], { cwd: appDir, stdio: 'pipe' });
+  const cli = join(appDir, 'node_modules/captar/dist/cli.js');
+  const inspected = run(
+    'node',
+    [cli, 'inspect', resumed.stdout.trim(), '--file', 'receipts.sqlite'],
+    { cwd: appDir, stdio: 'pipe' }
+  );
+  if (!inspected.stdout.includes('backfill.keyset.v1'))
+    throw new Error('Missing CLI keyset checkpoint');
   console.log(
     `Verified registry-safe ${basename(sdkTarball)} from a clean typed npm consumer project.`
   );

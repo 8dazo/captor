@@ -1,4 +1,4 @@
-import { LedgerKind, TraceStatus } from '@prisma/client';
+import { LedgerKind, Prisma, TraceStatus } from '@prisma/client';
 
 interface TraceSpanLike {
   externalSpanId: string;
@@ -42,16 +42,6 @@ function asObject(value: unknown): Record<string, unknown> {
     return {};
   }
   return value as Record<string, unknown>;
-}
-
-function toNumber(value: number | { toString(): string } | unknown): number {
-  if (typeof value === 'number') {
-    return value;
-  }
-  if (value && typeof value === 'object' && 'toString' in value) {
-    return Number(value.toString());
-  }
-  return Number(value ?? 0);
 }
 
 function attributeNumber(value: unknown): number {
@@ -136,10 +126,10 @@ export function summarizeTraceFromSpans(spans: TraceSpanLike[], spendEntries: Sp
 
   const estimatedCostUsd = spendEntries
     .filter((entry) => entry.kind === LedgerKind.RESERVED)
-    .reduce((total, entry) => total + toNumber(entry.amountUsd), 0);
+    .reduce((total, entry) => total.plus(entry.amountUsd.toString()), new Prisma.Decimal(0));
   const actualCostUsd = spendEntries
     .filter((entry) => entry.kind === LedgerKind.COMMITTED)
-    .reduce((total, entry) => total + toNumber(entry.amountUsd), 0);
+    .reduce((total, entry) => total.plus(entry.amountUsd.toString()), new Prisma.Decimal(0));
 
   return {
     status: deriveTraceStatusFromSpans(orderedSpans),

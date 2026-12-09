@@ -57,8 +57,14 @@ describe("trace span helpers", () => {
     expect(summary.status).toBe(TraceStatus.FAILED);
     expect(summary.inputTokens).toBe(120);
     expect(summary.outputTokens).toBe(40);
-    expect(summary.estimatedCostUsd).toBeCloseTo(0.2);
-    expect(summary.actualCostUsd).toBeCloseTo(0.12);
+    expect(summary.estimatedCostUsd.toString()).toBe("0.2");
+    expect(summary.actualCostUsd.toString()).toBe("0.12");
+  });
+
+  it("preserves pico-USD additions alongside larger ledger entries", () => {
+    const amounts = [999999.999999, 1e-12, 1e-12];
+    const summary = summarizeTraceFromSpans([], amounts.map(amountUsd => ({ kind: LedgerKind.COMMITTED, amountUsd })));
+    expect(summary.actualCostUsd.toFixed(12)).toBe("999999.999999000002");
   });
 
   it("builds timeline offsets from span start times", () => {

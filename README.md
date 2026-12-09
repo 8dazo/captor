@@ -114,7 +114,22 @@ console.log(result.receipt.checkpoints['backfill.cursor']);
 
 The configured resource is reserved before each batch runs and committed only after the batch succeeds. The default numeric checkpoint is written after successful processing, so `resume: true` can restart from the latest committed offset for the same backfill name. `startAt` is available when you want to supply an explicit offset yourself.
 
-Use `dryRun: true` to enumerate batches without executing `process`.
+Offset resume requires the entire previously processed prefix to stay present and in the same order. A query that removes completed rows can skip pending work on restart. Use `dryRun: true` to enumerate batches without executing `process`.
+
+### Resume a changing query by key (unreleased)
+
+Use `backfillByKey` for a repair whose completed rows disappear from the source. Give each logical job a unique name and a durable local store. Captor saves the inclusive upper bound before processing and passes the last completed key as the exclusive lower bound on restart. Use immutable, strictly increasing, unique safe-integer keys. Serialize invocations for the same job name. New higher keys belong to a new job. Rows inserted or becoming eligible behind the cursor require a separate reconciliation pass.
+
+The [runnable SQLite repair](demo/keyset-repair.mjs) uses only Node.js, the SDK and two local files. It runs twice in separate processes, checks the actual repaired IDs, and leaves a newly arrived row pending. Once the branch SDK is installed, copy the example into an empty consumer directory and run:
+
+```sh
+node keyset-repair.mjs start
+node keyset-repair.mjs resume
+./node_modules/.bin/captor runs --file receipts.sqlite
+./node_modules/.bin/captor inspect <run-id> --file receipts.sqlite
+```
+
+Each invocation gets its own resource budget. Use idempotent writes or application transactions because a process can stop after writing a row and before persisting the checkpoint.
 
 ## Durable local history
 

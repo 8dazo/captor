@@ -69,7 +69,7 @@ export class JsonlRunStore implements RunStore {
       byId.set(receipt.id, receipt);
     }
 
-    return [...byId.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+    return [...byId.values()].reverse().sort((a, b) => b.startedAt.localeCompare(a.startedAt));
   }
 
   async get(id: string): Promise<ExecutionReceipt | null> {
@@ -115,7 +115,7 @@ export class SqliteRunStore implements RunStore {
         .prepare(
           `SELECT receipt_json AS receiptJson
            FROM captor_runs
-           ORDER BY started_at DESC`
+           ORDER BY started_at DESC, rowid DESC`
         )
         .all() as Array<{ receiptJson: string }>;
 

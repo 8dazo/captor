@@ -111,6 +111,16 @@ async function resolveStartAt<T>(
 export async function runBackfill<T>(
   options: BackfillOptions<T>
 ): Promise<ExecutionResult<BackfillSummary>> {
+  return executeBackfill(options);
+}
+
+async function executeBackfill<T>(
+  options: BackfillOptions<T>,
+  keyset?: {
+    initialize: (execution: ExecutionRun) => Promise<void>;
+    checkpoint: () => KeysetWindow;
+  }
+): Promise<ExecutionResult<BackfillSummary>> {
   const batchSize = options.batchSize ?? 100;
   assertPositiveInteger(batchSize, 'batchSize');
 
@@ -125,6 +135,7 @@ export async function runBackfill<T>(
   }
 
   const execute = async (execution: ExecutionRun): Promise<BackfillSummary> => {
+    if (keyset) await keyset.initialize(execution);
     let batchesProcessed = 0;
     let itemsProcessed = 0;
     let absoluteIndex = 0;
@@ -180,8 +191,9 @@ export async function runBackfill<T>(
       execution.metric('backfill.items.processed', itemsProcessed);
 
       const lastItem = current[current.length - 1];
-      const checkpointValue =
-        options.checkpoint && lastItem !== undefined
+      const checkpointValue = keyset
+        ? keyset.checkpoint()
+        : options.checkpoint && lastItem !== undefined
           ? options.checkpoint(lastItem, absoluteIndex - 1)
           : absoluteIndex;
       execution.checkpoint(checkpointName, checkpointValue);
@@ -219,3 +231,88 @@ export async function runBackfill<T>(
 
 /** Public shorthand. `runBackfill` remains available for compatibility. */
 export const backfill = runBackfill;
+
+/** The exclusive lower key and inclusive upper key for this invocation. */
+export interface KeysetWindow {
+  after: number | null;
+  through: number | null;
+}
+
+export interface KeysetBackfillOptions<T> extends Omit<
+  BackfillOptions<T>,
+  'source' | 'resume' | 'startAt' | 'checkpoint' | 'checkpointName' | 'store'
+> {
+  store: RunStore;
+  /** Called only when there is no saved window. Null denotes an empty source. */
+  upperBound: () => number | null | Promise<number | null>;
+  source: (window: Readonly<KeysetWindow>) => BackfillSource<T>;
+  key: (item: T) => number;
+}
+
+function isKey(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value);
+}
+
+const keysetCheckpoint = 'backfill.keyset.v1';
+
+async function loadWindow<T>(options: KeysetBackfillOptions<T>): Promise<KeysetWindow> {
+  const previous = (await options.store.list()).find(
+    (receipt) => receipt.name === options.name && keysetCheckpoint in receipt.checkpoints
+  );
+  if (!previous) {
+    const through = await options.upperBound();
+    if (through !== null && !isKey(through)) throw new RangeError('Invalid keyset upper bound');
+    return { after: null, through };
+  }
+  const saved = previous.checkpoints[keysetCheckpoint];
+  if (typeof saved === 'object' && saved !== null && 'after' in saved && 'through' in saved) {
+    const { after, through } = saved;
+    if (
+      (through === null || isKey(through)) &&
+      (after === null || (isKey(after) && through !== null && after <= through))
+    ) {
+      return { after, through };
+    }
+  }
+  throw new Error('Invalid stored keyset checkpoint');
+}
+
+/** Resume a single logical job by immutable, strictly increasing safe-integer keys. */
+export async function backfillByKey<T>(
+  options: KeysetBackfillOptions<T>
+): Promise<ExecutionResult<BackfillSummary>> {
+  const window = await loadWindow(options);
+  let lastKey = window.after;
+
+  async function* rows(): AsyncGenerator<T> {
+    if (window.through === null || window.after === window.through) return;
+    for await (const item of options.source({ ...window })) {
+      const key = options.key(item);
+      if (!isKey(key) || (lastKey !== null && key <= lastKey) || key > window.through) {
+        throw new RangeError(
+          'Keyset source must yield increasing safe-integer keys inside the saved window'
+        );
+      }
+      lastKey = key;
+      yield item;
+    }
+  }
+
+  return executeBackfill(
+    {
+      ...options,
+      resume: false,
+      startAt: 0,
+      source: rows(),
+      checkpointName: keysetCheckpoint,
+    },
+    {
+      checkpoint: () => ({ through: window.through, after: lastKey }),
+      initialize: async (execution) => {
+        if (options.dryRun) return;
+        execution.checkpoint(keysetCheckpoint, { ...window });
+        await options.store.save(execution.receipt());
+      },
+    }
+  );
+}

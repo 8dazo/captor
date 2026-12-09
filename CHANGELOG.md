@@ -14,6 +14,8 @@ Captor follows semantic versioning for the documented public API beginning with 
 
 ### Reliability
 
+- Add local `backfillByKey` for changing queries with immutable numeric keys, a persisted upper bound, and per-batch checkpoints.
+
 - Persist final receipts for ordinary application errors and primitive throws in `runStored` and stored backfills, preserving the original error when persistence succeeds.
 - Add `RunPersistenceError` with the in-memory receipt, storage cause, and original execution error when final persistence fails. Completed side effects must be inspected before retrying.
 - Mark outer runs failed when a nested run violates its contract, and preserve adapter contract errors without masking them during reservation cleanup.

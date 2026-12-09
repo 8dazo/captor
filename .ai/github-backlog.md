@@ -1,5 +1,9 @@
 # GitHub Backlog
 
+## Standalone SDK delivery
+
+- #241: key-based recovery for shrinking sources with local JSONL/SQLite receipts and CLI inspection.
+
 ## Active marketing delivery
 
 - #239: developer landing with contract builder, recovery walkthrough, existing OpenAI example, and a non-mutating SDK capacity check. Branch `feat/239-developer-landing`; local tests/build pass, preview verification next.

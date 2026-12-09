@@ -1,3 +1,7 @@
+## Standalone backfill recovery (#241)
+
+Implemented local keyset recovery. Verified 36 core tests, 146 SDK tests, a packed install in npm offline mode, two-process repair against SQLite, local CLI inspection, and existing offset recovery. The new API is branch-only until a versioned release. The SQLite example doubles as the packed-consumer regression.
+
 # Session Handoff
 
 ## Active delivery — developer landing and capacity check (#239)

@@ -560,7 +560,7 @@ Implicit state consists of `RepetitionTracker` and per-tool-name count map.
 
 **Status:** deterministic mapping understood.
 
-**Issue:** Captar IDs are not OpenTelemetry-format identifiers despite `trace_id`/`span_id` naming (#191).
+**Verified on dev (#191):** Exported trace and span identifiers use nonzero 32- and 16-character hex strings. Valid external IDs are normalized; prefixed historical IDs map deterministically and remain available as Captar attributes. See `telemetry-ids.test.ts`.
 
 **Coverage targets:** event with/without span, parent, metadata, provider/model/request ID and spend fields.
 
@@ -678,7 +678,7 @@ This file is declaration-heavy rather than algorithmic. Audit focused on whether
 
 ### `createId(prefix)`
 
-**Issue:** short `Math.random()` identifier and OTel compatibility (#191).
+**Verified on dev (#191):** Runtime and execution identifiers retain their prefixes and use crypto UUIDs. Exported telemetry identity has separate format checks.
 
 ### `fingerprintRequest(request)`
 

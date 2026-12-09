@@ -23,3 +23,7 @@ The seed creates:
 - completed, blocked, failed, and running traces with spans, payloads, spend, and violations
 - imported and trace-export datasets, plus an empty dataset for empty-state testing
 - completed and in-progress manual eval runs for reviewer workflow testing
+
+## Spend precision migration
+
+For existing PostgreSQL installations, apply `sql/208_spend_precision.sql` during a planned maintenance window before enabling pico-USD writes. It widens six numeric columns in one transaction and retains historical values at their stored precision. PostgreSQL may require exclusive table locks. The development branch carries the SQL for review; application startup does not apply it.

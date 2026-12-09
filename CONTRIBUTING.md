@@ -1,5 +1,8 @@
 # Contributing to Captar
 
+Integrate development changes on `dev`. GitHub Actions builds and tests this branch. The root, marketing and platform Git deployment configurations restrict automatic deployments to `main`. Production promotion is a separate, intentional merge from `dev` to `main`.
+
+
 Thank you for your interest in contributing to Captar. This document outlines the development workflow, branch naming conventions, and submission process.
 
 ## Development Setup

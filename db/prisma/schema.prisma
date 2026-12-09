@@ -213,9 +213,9 @@ model LLMSession {
   externalSessionId String        @unique
   startedAt         DateTime
   closedAt          DateTime?
-  totalReservedUsd  Decimal       @default(0) @db.Decimal(12, 6)
-  totalCommittedUsd Decimal       @default(0) @db.Decimal(12, 6)
-  totalReleasedUsd  Decimal       @default(0) @db.Decimal(12, 6)
+  totalReservedUsd  Decimal       @default(0) @db.Decimal(20, 12)
+  totalCommittedUsd Decimal       @default(0) @db.Decimal(20, 12)
+  totalReleasedUsd  Decimal       @default(0) @db.Decimal(20, 12)
   requestCount      Int           @default(0)
   blockedCount      Int           @default(0)
   toolCallCount     Int           @default(0)
@@ -240,8 +240,8 @@ model Trace {
   namespace        String?
   methodName       String?
   status           TraceStatus    @default(RUNNING)
-  estimatedCostUsd Decimal        @default(0) @db.Decimal(12, 6)
-  actualCostUsd    Decimal        @default(0) @db.Decimal(12, 6)
+  estimatedCostUsd Decimal        @default(0) @db.Decimal(20, 12)
+  actualCostUsd    Decimal        @default(0) @db.Decimal(20, 12)
   inputTokens      Int?
   outputTokens     Int?
   cachedInputTokens Int?
@@ -457,7 +457,7 @@ model ResponsePayload {
 model SpendLedger {
   id            String         @id @default(cuid())
   kind          LedgerKind
-  amountUsd     Decimal        @default(0) @db.Decimal(12, 6)
+  amountUsd     Decimal        @default(0) @db.Decimal(20, 12)
   sourceEventId String?
   createdAt     DateTime       @default(now())
   metadata      Json?

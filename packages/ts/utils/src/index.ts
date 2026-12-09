@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
 const PICO_USD_DECIMALS = 12;
 const PICO_USD_SCALE = 10n ** BigInt(PICO_USD_DECIMALS);
@@ -53,8 +53,7 @@ export function picoUsdToUsd(value: bigint): number {
 }
 
 export function createId(prefix: string): string {
-  const random = Math.random().toString(36).slice(2, 10);
-  return `${prefix}_${random}`;
+  return `${prefix}_${randomUUID()}`;
 }
 
 export function stableStringify(value: unknown): string {
